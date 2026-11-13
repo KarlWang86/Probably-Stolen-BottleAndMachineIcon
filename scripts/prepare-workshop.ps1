@@ -32,6 +32,6 @@ if (Test-Path $configPath) {
 foreach ($file in @('BottleAndMachineIcon.dll','manifest.xml','使用说明.txt')) { Copy-Item (Join-Path $buildFolder $file) $content }
 Copy-Item (Join-Path $docsRoot 'WorkshopDescription.txt') (Join-Path $workspace 'description.txt')
 Copy-Item (Join-Path $docsRoot 'WorkshopChangelog.txt') (Join-Path $workspace 'changenote.txt')
-Copy-Item (Join-Path $docsRoot 'workshop-preview.png') (Join-Path $workspace 'preview.png')
+Copy-Item (Join-Path $docsRoot 'workshop-comparison.png') (Join-Path $workspace 'preview.png')
 [ordered]@{ AppId=4348910; ModId='bottle_and_machine_icon'; ItemId=$itemId; Version=$version; Title='容器与机器图标 / Bottle and Machine Icons'; Files=$receipt.Files } | ConvertTo-Json -Depth 4 | Set-Content $configPath -Encoding UTF8
 Write-Output "Prepared independent workshop workspace: $workspace"

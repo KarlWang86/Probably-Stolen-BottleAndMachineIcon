@@ -1,0 +1,17 @@
+Built-in image_gen used to reconstruct the before state. No original unmodded screenshots were supplied.
+The generated poster was used only for the left-side restored panels. Final right-side panels use the two original user screenshots directly, enlarged with CSS image-rendering:pixelated, without generative redraw.
+Final composition: docs/workshop-comparison.html -> docs/workshop-comparison.png (1024 x 1024).
+
+Final image_gen prompt:
+Use case: compositing / precise-object-edit.
+Create ONE combined square Steam Workshop comparison graphic, 1024 x 1024, using the two attached tiny game screenshots as the actual objects.
+Input image 1 is a bottle/container WITH mod: preserve its original narrow bottle silhouette, cap, cream glass, dark reddish brown liquid, black inventory backdrop, and the large coffee-bean material overlay in the bottle center.
+Input image 2 is a machine WITH mod: preserve the grey-green square pixel-art machine, dark red grate, teal central tank, diagonal grey top panels, bottom green ON / lightning / lock status bar; preserve the tiny brown coffee-bean overlay at the TOP LEFT. That tiny top-left brown shape is the material icon added by the mod; do not remove it on the right side.
+Layout REQUIRED: exactly two rows and two columns with an arrow in the middle of each row.
+TOP row: original container -> mod container.
+BOTTOM row: original machine -> mod machine.
+For each RIGHT panel use the actual corresponding reference screenshot appearance with its added material icon visible. Enlarge using crisp nearest-neighbor / pixelated appearance; preserve all original details, proportions, colors and HUD. Do not redraw as smooth vector, illustration, or photorealism.
+For each LEFT panel duplicate the reference at identical size and remove ONLY the added coffee-bean material icon: on bottle remove the CENTER coffee beans and restore the underlying plain bottle/liquid pixels coherently; on machine remove ONLY the TOP LEFT small brown coffee bean overlay and reconstruct underlying diagonal grey machine panel. Keep all other original pixels/detail, including ON/bolt/lock bottom bar.
+Use clean restrained charcoal background around four object panels, simple thin low-contrast borders, muted warm ivory Chinese text, muted gold horizontal right arrows. Bottle screenshots should each be enlarged about 3x, machine screenshots about 3x. Balance both rows with generous spacing, large readable labels.
+Exact Chinese text: top title "容器与机器图标"; top left label "原容器"; top right label "Mod 容器"; bottom left label "原机器"; bottom right label "Mod 机器". Footer in small readable text "右侧为游戏实图 · 左侧为去除新增图标的还原示意".
+No unrelated decoration, no extra objects, no invented UI, no version numbers, no watermarks. The coffee-bean overlay difference should be immediately legible, while the screenshots themselves remain faithful and pixelated.

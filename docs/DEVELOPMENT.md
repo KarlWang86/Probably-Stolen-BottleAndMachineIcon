@@ -37,7 +37,7 @@ VERSION 为唯一版本源，build 同步程序集、清单与使用说明。失
 
 本模组独立条目为 [3838955514](https://steamcommunity.com/sharedfiles/filedetails/?id=3838955514)，AppID 4348910。编号保存在 docs/WorkshopItemId.txt，新机器准备工作区时沿用该编号；不得复用化学助手条目 3836818025 或其 WorkshopUpload 工作区。
 
-本仓库 WorkshopUpload-BottleAndMachineIcon/ 为独立上传工作区，已忽略 Git。content/ 只含 BottleAndMachineIcon.dll、manifest.xml、使用说明.txt；配置、封面、简介、更新说明、备份与回执放 content/ 外。封面 docs/workshop-preview.png 来源于玩家指定会话已确认的布局图，原 HTML 保存在 docs/workshop-layout-source.html；属于布局示意，并非游戏截图，后续由玩家补实图。
+本仓库 WorkshopUpload-BottleAndMachineIcon/ 为独立上传工作区，已忽略 Git。content/ 只含 BottleAndMachineIcon.dll、manifest.xml、使用说明.txt；配置、封面、简介、更新说明、备份与回执放 content/ 外。当前封面为 docs/workshop-comparison.png（1024×1024），排版源为 docs/workshop-comparison.html。右侧直接采用玩家提供的已装 mod 截图，左侧为内置 image_gen 去除新增图标后的还原示意；源图、还原素材及提示词保存在 docs/Media/。旧布局封面 docs/workshop-preview.png 与 docs/workshop-layout-source.html 保留。
 
 显式发布步骤（在仓库根目录按上文 PowerShell 5 前缀执行）：
 
@@ -48,3 +48,5 @@ VERSION 为唯一版本源，build 同步程序集、清单与使用说明。失
 可选 scripts/publish-workshop.ps1 -CheckOnly 仅作本地预检，不连接 Steam。仅中文提交失败时，可用 -SchineseOnly 重试；前提是已有同一批文件的 english 成功回执。首条创建成功后立即落盘编号，发生超时或失败时先检查配置/回执，不擅自重新创建条目。
 
 不自动检查订阅缓存、启动游戏或部署本地副本；订阅下载和游戏内显示由玩家验收。原生扫描通过不代表游戏内验收。后续发布只上传工坊，不新增 GitHub Release；release.ps1 仍仅用于显式留档打包。
+
+仅更新工坊封面和简介时，修改图片及 docs/WorkshopDescription.txt 后执行 prepare-workshop.ps1，再执行 publish-workshop.ps1 -MediaOnly。该模式不上传运行内容、不改可见性或版本、不写版本更新说明；双语言提交成功后保存独立的 upload-media-<版本>-<时间>.json，不覆盖原运行文件上传回执。

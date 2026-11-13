@@ -1,5 +1,14 @@
 # 当前交接
 
+## 2026-11-13 · 工坊展示图更新为实图对比
+
+按玩家要求，将两张已装 mod 截图合成为两行对比图：原容器 → Mod 容器，原机器 → Mod 机器。最终 docs/workshop-comparison.png 为 1024×1024，右侧直接使用原始截图按像素放大；左侧由内置 image_gen 去除新增原料图标后还原，图下注明还原示意，未伪称为原版实测截图。docs/workshop-comparison.html 保存排版，docs/Media/ 保存两张原图、还原素材和最终提示词；旧布局封面保留。
+
+已用新增的 publish-workshop.ps1 -MediaOnly 更新条目 3838955514 的主展示图，并同步 english/schinese 简介中的图片说明。两次 Steam 回调均为 k_EResultOK，无需接受协议，自动结果 submitted；没有上传运行文件、修改版本或可见性，不覆盖原运行文件上传回执。VERSION 保持 0.1.0，运行载荷未变。
+
+新增媒体更新模式后上传工具编译 0 警告、0 错误；PowerShell 脚本语法和 UTF8 BOM 已核对。未新增或运行测试，未部署/启动游戏、修改材料/存档/订阅缓存或原化学助手；未发布 GitHub。游戏内实图来自玩家，完整游戏内验收清单仍待玩家确认。
+媒体回执：WorkshopUpload-BottleAndMachineIcon/upload-media-0.1.0-20261113-220238.json；对比图 SHA256：66639C45B4AF1DA4408E67ED0F95ABF5EA19C4D84F1CEE6EF7974C6696ED26D0。
+
 ## 2026-11-13 · 0.1.0 已发布独立工坊条目
 
 玩家澄清“发布”为上传工坊、订阅使用；保留已误发的 GitHub Release，后续仅发布工坊。已在 AppID 4348910 下创建新公开条目 3838955514：https://steamcommunity.com/sharedfiles/filedetails/?id=3838955514 。english 运行文件/封面/标题简介及 schinese 标题简介均收到 k_EResultOK，均不要求接受新协议，结果为 submitted；未做发布后远端复查。

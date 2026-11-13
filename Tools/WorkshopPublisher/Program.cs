@@ -8,9 +8,9 @@ using System.Xml.Linq;
 // Explicit publication only. Uses the signed-in Steam client, never starts the game.
 const uint App = 4348910;
 const ulong ForbiddenItem = 3836818025;
-if (args.Length != 2 || args[1] is not ("--check" or "--publish" or "--schinese-only"))
+if (args.Length != 2 || args[1] is not ("--check" or "--publish" or "--schinese-only" or "--media-only"))
 {
-    Console.Error.WriteLine("WorkshopPublisher <independent workspace> --check|--publish|--schinese-only");
+    Console.Error.WriteLine("WorkshopPublisher <independent workspace> --check|--publish|--schinese-only|--media-only");
     return 2;
 }
 var workspace = Path.GetFullPath(args[0]);
@@ -35,7 +35,9 @@ if (string.IsNullOrWhiteSpace(config.Title) || string.IsNullOrWhiteSpace(descrip
     || !File.Exists(preview) || new FileInfo(preview).Length >= 1_000_000)
     throw new Exception("Invalid title, description or cover.");
 if (args[1] == "--check") { Console.WriteLine("Independent local preflight PASS; no Steam connection or upload."); return 0; }
-var receiptPath = Path.Combine(workspace, $"upload-result-{config.Version}.json");
+bool mediaOnly = args[1] == "--media-only";
+var receiptPath = Path.Combine(workspace, mediaOnly
+    ? $"upload-media-{config.Version}-{DateTime.Now:yyyyMMdd-HHmmss}.json" : $"upload-result-{config.Version}.json");
 var previewHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(preview)));
 if (args[1] == "--schinese-only")
 {
@@ -50,7 +52,7 @@ if (args[1] == "--schinese-only")
 var stages = new List<object>();
 void Save(string status) => File.WriteAllText(receiptPath, JsonSerializer.Serialize(new {
     version = config.Version, appid = App, publishedfileid = config.ItemId, status,
-    updatedAt = DateTimeOffset.Now, files = hashes, previewSHA256 = previewHash, stages
+    updatedAt = DateTimeOffset.Now, contentUploaded = !mediaOnly, files = hashes, previewSHA256 = previewHash, stages
 }, new JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(true));
 Environment.SetEnvironmentVariable("SteamAppId", App.ToString());
 Environment.SetEnvironmentVariable("SteamGameId", App.ToString());
@@ -73,7 +75,7 @@ try
     }
     if (config.ItemId == 0)
     {
-        if (args[1] == "--schinese-only") throw new Exception("Cannot localize an item that has not been created.");
+        if (args[1] is "--schinese-only" or "--media-only") throw new Exception("Cannot update an item that has not been created.");
         // Record the ID immediately so a retry can never create a duplicate after successful creation.
         Save("creating");
         var created = Wait<CreateItemResult_t>(SteamUGC.CreateItem(new AppId_t(App), EWorkshopFileType.k_EWorkshopFileTypeCommunity));
@@ -109,13 +111,14 @@ try
         {
             if (hashes.Any(p => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(content, p.Key)))) != p.Value))
                 throw new Exception("Content changed before upload.");
-            if (!SteamUGC.SetItemContent(handle, content) || !SteamUGC.SetItemPreview(handle, preview)
-                || !SteamUGC.SetItemVisibility(handle, ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic))
-                throw new Exception("Set content/preview/public visibility failed.");
+            if (!SteamUGC.SetItemPreview(handle, preview)) throw new Exception("Set preview failed.");
+            if (!mediaOnly && (!SteamUGC.SetItemContent(handle, content)
+                || !SteamUGC.SetItemVisibility(handle, ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic)))
+                throw new Exception("Set content/public visibility failed.");
         }
-        Console.WriteLine($"Submitting {language}; content={language == "english"} ...");
+        Console.WriteLine($"Submitting {language}; content={language == "english" && !mediaOnly} ...");
         Save("in-progress");
-        var submitted = Wait<SubmitItemUpdateResult_t>(SteamUGC.SubmitItemUpdate(handle, language == "english" ? note : null));
+        var submitted = Wait<SubmitItemUpdateResult_t>(SteamUGC.SubmitItemUpdate(handle, language == "english" && !mediaOnly ? note : null));
         stages.Add(new { phase = "submit", language, result = submitted.m_eResult.ToString(), legalAgreementRequired = submitted.m_bUserNeedsToAcceptWorkshopLegalAgreement });
         Save("in-progress");
         if (submitted.m_eResult != EResult.k_EResultOK || submitted.m_bUserNeedsToAcceptWorkshopLegalAgreement)
