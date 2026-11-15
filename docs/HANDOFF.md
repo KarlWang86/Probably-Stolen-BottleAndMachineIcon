@@ -1,6 +1,14 @@
 # 当前交接
 
-## 2026-11-15 · 发布已暂停，展示图降低咖啡因液面
+## 2026-11-15 · 0.1.1 已发布 Steam 工坊，Git push 待目标确认
+
+玩家重新要求发布 0.1.1，已恢复执行：release.ps1 重新构建/扫描并本地留档，prepare-workshop.ps1 核对载荷后，publish-workshop.ps1 更新独立条目 3838955514。english（运行文件/封面/简介）及 schinese（简介）均成功，自动回执状态 submitted，两次均为 k_EResultOK 且无需接受协议。最新简介末尾仅保留 0.1.1 修改摘要，使用低液面展示图，未新建 GitHub Release。
+
+0.1.1 实现、文案与媒体已本地提交 c570934。包含 push 的命令被自动审批整体拒绝，理由为未明确确认向具体 GitHub 目的地发送源码/文档/媒体；随后仅执行获准的本地提交。已向玩家询问是否确认推送至 https://github.com/KarlWang86/Probably-Stolen-BottleAndMachineIcon 的 main，当前尚无回复，因此本轮尚未 push；收到目标确认后再执行，不能绕过拒绝。
+
+构建 0 警告、0 错误；ModScanner PASS（47 methods，capabilities none），DLL SHA256：FAC3DF01160DDEBAA15E041833F42DA18C46D168A672186266B26313254506EF。上传三个运行文件均与 build/validation.json 一致，封面 SHA256 为 B3A129EC08AE2038F6E1E334FD3C448E97BADFBF34C149F6B269AFB47EEFC177。工坊回执：WorkshopUpload-BottleAndMachineIcon/upload-result-0.1.1.json；本地留档：releases/0.1.1-20261115-114519-277/。未新增/运行测试、部署、启动游戏、修改存档/材料/订阅缓存或原化学助手。离线扫描和 Steam 提交成功不代表游戏内验收。
+
+## 2026-11-15 · 发布已暂停，展示图降低咖啡因液面（历史记录，已恢复发布）
 
 玩家曾要求提交、push、发布 0.1.1，随后明确说“等等”；已中止尚未执行的 Git 命令。核对最新提交仍为 6a02df4，0.1.1 改动留在工作区，未提交/推送/发布。玩家接着要求修改简介示例图片，发布继续暂停，不能自动恢复上传。
 
