@@ -1,10 +1,10 @@
 # 当前交接
 
-## 2026-11-15 · 0.1.1 已发布 Steam 工坊，Git push 待目标确认
+## 2026-11-15 · 0.1.1 已发布 Steam 工坊，Git 推送目标已确认
 
 玩家重新要求发布 0.1.1，已恢复执行：release.ps1 重新构建/扫描并本地留档，prepare-workshop.ps1 核对载荷后，publish-workshop.ps1 更新独立条目 3838955514。english（运行文件/封面/简介）及 schinese（简介）均成功，自动回执状态 submitted，两次均为 k_EResultOK 且无需接受协议。最新简介末尾仅保留 0.1.1 修改摘要，使用低液面展示图，未新建 GitHub Release。
 
-0.1.1 实现、文案与媒体已本地提交 c570934。包含 push 的命令被自动审批整体拒绝，理由为未明确确认向具体 GitHub 目的地发送源码/文档/媒体；随后仅执行获准的本地提交。已向玩家询问是否确认推送至 https://github.com/KarlWang86/Probably-Stolen-BottleAndMachineIcon 的 main，当前尚无回复，因此本轮尚未 push；收到目标确认后再执行，不能绕过拒绝。
+0.1.1 实现、文案与媒体提交为 c570934，工坊发布记录提交为 d01b50e。此前 push 被自动审批拒绝，理由为未明确确认具体 GitHub 目的地；玩家随后明确回复“确认推送到此仓库”，已授权将代码、文档和展示图推送至 https://github.com/KarlWang86/Probably-Stolen-BottleAndMachineIcon 的 main。本次连同目标授权记录一起执行普通 push，不强制推送；执行结果以 Git 返回及远端 HEAD 核对为准。
 
 构建 0 警告、0 错误；ModScanner PASS（47 methods，capabilities none），DLL SHA256：FAC3DF01160DDEBAA15E041833F42DA18C46D168A672186266B26313254506EF。上传三个运行文件均与 build/validation.json 一致，封面 SHA256 为 B3A129EC08AE2038F6E1E334FD3C448E97BADFBF34C149F6B269AFB47EEFC177。工坊回执：WorkshopUpload-BottleAndMachineIcon/upload-result-0.1.1.json；本地留档：releases/0.1.1-20261115-114519-277/。未新增/运行测试、部署、启动游戏、修改存档/材料/订阅缓存或原化学助手。离线扫描和 Steam 提交成功不代表游戏内验收。
 
