@@ -6,7 +6,7 @@
 - 0.4.6按玩家截图与已确认预览修正图标定位：GameItemElement.middle不等于槽位实际瓶图边界，库存gridSize×modifiedShape不能用于推算所有机器槽位图片坐标。改从background/fakeBackground的RectTransform.GetWorldCorners读取世界边界，转到middle/fakeMiddle局部空间并与有效祖先RectMask2D/Mask相交；节点用中心锚点/localPosition居中纵排。机器同样叠加本体左上横排，停止使用PixelWindow.AddHeaderButton。Unity几何运算只读，不修改原生物品形状或窗口布局；实际裁切/位置仍需游戏内验收。
 - 原材料图标0.4.5：HydroponicDirectory.CoffeeBean/DreamCap/NightmareCap的原生sprite分别为Items/items_hydroponic_plant下coffee_bean/dream_cap/nightmare_cap；RenderHandler.TryLoadFromAtlas只读加载。HandleNomoreReaction消耗dream_cap_extract，故nomore也映射梦帽菇。TreeNodeRender.Instantiate().SetParent可建立独立显示节点；GameItemElement.middle/fakeMiddle为占格原点，rotator/fakeRotator才施加物品旋转；background/fakeBackground的image.enabled及alpha表示原生实物/拖影显隐。PixelWindow.AddHeaderButton经MachineryValidate在右上由右到左布置并为标题留宽，RemoveHeaderButton只ResetParent、不销毁，故需另外Destroy自建按钮节点。证据Research/containericons-*-il.txt；纯显示，无新增Harmony补丁。
 
-## 2026-11-15 · 扩展化学制品图标（调研，未实现）
+## 2026-11-15 · 扩展化学制品图标（已于 0.1.1 实现）
 
 - 游戏 Assembly-CSharp.dll SHA256 仍为 725CB999D019DFF1FF31BED353C7F9BB8D81A7605A15DE1F80F5A3A6CF7B1D05。复用同哈希原生制剂配方/液体缓存，补查 ChemicalHelper 的 HandleMethylolHeatReaction、HandleFantaHeat、HandleNomoreReaction 及 MedsItemDirectory 的相关物品定义。仅元数据/IL，不执行游戏方法。
 - ChemFinisherRecipe.InitRecipes 为七类：dream_dust→dream_cap_extract、nightmare_dust→nightmare_extract、caffeine_pill→caffeine、zyanide_pill→zyanide、birth_control_pill→contraceptive、fanta_pill→fanta、pink_alt_injector→nomore。CanOutput 只检查总量和干燥，不能用来推导原料组合唯一产物，也不能把其返回值当成成分正确性证明。
@@ -14,3 +14,6 @@
 - methylol + reducing_agent 的对应原生合成产物是 fanta，稳定剂与温度限制是否实际发生反应；reducing_agent 同时用于梦帽菇提取物转 nomore，不能独立映射为 fanta。dream_cap_mush、dream_cap_extract、nomore 可按玩家已确认的“同源不同阶段算一路”归到梦帽菇原料路线；该路线有两个制品，不可宣称唯一成品。
 - 在本次核对的七类制剂及相关反应中，未找到咖啡/梦帽菇/梦魇帽菇等不同主料路线可合成为唯一制品的组合。建议跨路线例外必须有原生依据和明确白名单，当前为空；不根据液体数量、可点击成型按钮或“多数成分”猜测。
 - 本地补查证据：Research/chemical-expansion-{HandleMethylolHeatReaction,HandleFantaHeat,HandleNomoreReaction}-il.txt；Research/chemical-expansion-meds-{BirthControlPill,ZyanidePill,FentanylPill,Injector,InitDirectory}-il.txt。IL 不提交/分发。同哈希制剂配方与 Liquid.InitLiquid 缓存在原化学助手 Research/，本轮仅只读查阅，未修改该仓库。
+
+- 0.1.1 实现前再次核对上述程序集哈希未变，复用 Liquid.InitLiquid 缓存确认成分 ID。背景排除：water/alcohol、acid/base、reducing_agent/stabilizing_agent、chlorine/lipobond_agent、protein/fat/starch/sugar/plant_matter，以及 heavy_metal/microbe/organic_waste/mineral/chemical_contaminant/physical_contaminant/microplastic/debris。它们不形成路线或问号。synaprest、livestock_steroid、livestock_immunity、wine_extract 当前没有核实成品映射，零已知路线时使用问号；与已知路线混合不直接形成第二条已知路线。未来原生成分变化须重新核对分类。
+- 原生医疗图标已接入只读图集加载；未知主料问号使用自有像素 Sprite/Texture，不假定存在未核实的原生问号图标，不调用物品工厂。离线扫描通过不证明图集显示及游戏内裁切正确。

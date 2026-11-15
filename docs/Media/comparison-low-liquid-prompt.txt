@@ -1,0 +1,11 @@
+Built-in image_gen edit; source screenshots and previous poster retained.
+This is an edited illustration based on game screenshots, not a fresh in-game capture.
+Generated source: workshop-comparison-low-liquid-generated.png (1254 x 1254).
+Publication derivative: ../workshop-comparison.png (1024 x 1024, nearest-neighbor resize, 256-color PNG for Workshop size limit).
+
+Use case: precise-object-edit.
+Edit target: the supplied 1024 x 1024 Steam Workshop comparison poster.
+Change ONLY the brown liquid fill inside BOTH top-row bottles: reduce it to the bottom 15–20 percent of the bottle interior. The liquid surface must be clearly BELOW the bottom of the central coffee bean icon cluster on the RIGHT bottle, with a substantial clear-glass gap. Reconstruct the newly exposed empty glass interior consistently with the existing upper glass pixels. Keep the liquid brown, do not recolor the coffee icon. The LEFT bottle should have the SAME lowered fill level for fair comparison.
+Keep the right bottle's centered coffee-bean icon EXACTLY at its current position and size, unchanged. Keep the bottle silhouettes/caps/glass highlights, both machines including their icons and status bars, all borders, arrows, typography and overall composition unchanged. Preserve crisp low-resolution pixel-art appearance. Do not move or scale any icon or bottle. Do not invent UI.
+Replace ONLY the footer with the exact Chinese text: "基于游戏截图制作 · 容器液面已调整，左侧已去除新增图标"
+Keep all other Chinese text unchanged. Output 1024 x 1024.

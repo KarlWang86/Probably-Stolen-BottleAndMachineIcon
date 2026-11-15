@@ -10,20 +10,37 @@ namespace BottleAndMachineIcon
     {
         sealed class MaterialIconKind
         {
-            public string SpriteName, NameKey;
+            public string Atlas, SpriteName;
             public string[] Liquids;
             public Sprite Sprite;
-            public MaterialIconKind(string sprite, string name, params string[] liquids)
-            { SpriteName = sprite; NameKey = name; Liquids = liquids; }
+            public MaterialIconKind(string atlas, string sprite, params string[] liquids)
+            { Atlas = atlas; SpriteName = sprite; Liquids = liquids; }
         }
 
-        // Actual harvested materials, not solvent bottles or synthetic reagent icons.
+        const string PlantAtlas = "Items/items_hydroponic_plant", MedicalAtlas = "Items/items_medical";
+        const int UnknownMaterialIndex = 6;
+        const int UnknownMaterialMask = 1 << UnknownMaterialIndex;
+        // One entry per source route, including every confirmed intermediate stage.
         // Native HandleNomoreReaction converts dream_cap_extract into nomore.
         static readonly MaterialIconKind[] materialIconKinds = {
-            new MaterialIconKind("coffee_bean", "item_coffee_bean_name", "coffee_mush", "caffeine"),
-            new MaterialIconKind("dream_cap", "item_dream_cap_name", "dream_cap_mush", "dream_cap_extract", "nomore"),
-            new MaterialIconKind("nightmare_cap", "item_nightmare_cap_name", "nightmare_cap_mush", "nightmare_extract")
+            new MaterialIconKind(PlantAtlas, "coffee_bean", "coffee_mush", "caffeine"),
+            new MaterialIconKind(PlantAtlas, "dream_cap", "dream_cap_mush", "dream_cap_extract", "nomore"),
+            new MaterialIconKind(PlantAtlas, "nightmare_cap", "nightmare_cap_mush", "nightmare_extract"),
+            new MaterialIconKind(MedicalAtlas, "oxycodone_pill", "methylol", "fanta"),
+            new MaterialIconKind(MedicalAtlas, "items_medical_12", "zyanide"),
+            new MaterialIconKind(MedicalAtlas, "items_medical_15", "contraceptive"),
+            new MaterialIconKind(null, null)
         };
+        // Background components never create a source route or an unknown-material badge.
+        static readonly HashSet<string> nonMaterialLiquids = new HashSet<string>(StringComparer.Ordinal) {
+            "water", "alcohol", "acid", "base", "reducing_agent", "stabilizing_agent",
+            "chlorine", "lipobond_agent", "heavy_metal", "microbe", "organic_waste",
+            "mineral", "chemical_contaminant", "physical_contaminant", "microplastic",
+            "debris", "plant_matter", "protein", "fat", "starch", "sugar"
+        };
+        static readonly HashSet<string> knownMaterialLiquids = new HashSet<string>(
+            materialIconKinds.SelectMany(kind => kind.Liquids), StringComparer.Ordinal);
+        static Texture2D unknownMaterialTexture;
 
         sealed class BottleMaterialIcons
         {
@@ -49,15 +66,51 @@ namespace BottleAndMachineIcon
         {
             if (item == null || !item.IsTag(WaterHelper.LIQUID_CONTAINER_TAG)) return 0;
             int mask = 0;
-            for (int i = 0; i < materialIconKinds.Length; i++)
+            for (int i = 0; i < UnknownMaterialIndex; i++)
                 if (materialIconKinds[i].Liquids.Any(id => LiveLiquidAmount(item, id) > 0)) mask |= 1 << i;
-            return mask;
+            // No verified cross-route combination has a unique product yet. Keep the
+            // whitelist empty rather than inferring a product from proportions/reagents.
+            if ((mask & (mask - 1)) != 0) return 0;
+            if (mask != 0) return mask;
+            // Unmapped material is not another *known* route. Only use '?' when no
+            // known route is present; ordinary solvents, nutrients and dirt are excluded.
+            return Liquid.Liquids.Any(liquid => !knownMaterialLiquids.Contains(liquid.identifier)
+                && !nonMaterialLiquids.Contains(liquid.identifier)
+                && LiveLiquidAmount(item, liquid.identifier) > 0) ? UnknownMaterialMask : 0;
         }
 
         static Sprite MaterialSprite(int index)
         {
             var kind = materialIconKinds[index];
-            if (kind.Sprite == null) kind.Sprite = RenderHandler.TryLoadFromAtlas("Items/items_hydroponic_plant", kind.SpriteName);
+            if (kind.Sprite == null)
+            {
+                if (index != UnknownMaterialIndex)
+                    kind.Sprite = RenderHandler.TryLoadFromAtlas(kind.Atlas, kind.SpriteName);
+                else
+                {
+                    // Own pixel glyph, with a dark outline for light native containers.
+                    // Uses the same icon rectangle and geometry as native atlas sprites.
+                    string[] glyph = { "01110", "11011", "00011", "00110", "00100", "00000", "00100" };
+                    const int width = 7, height = 9;
+                    var pixels = new Color[width * height];
+                    for (int y = 0; y < glyph.Length; y++)
+                    for (int x = 0; x < glyph[y].Length; x++)
+                    {
+                        if (glyph[y][x] != '1') continue;
+                        int px = x + 1, py = height - y - 2;
+                        for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++) pixels[(py + dy) * width + px + dx] = Color.black;
+                    }
+                    for (int y = 0; y < glyph.Length; y++)
+                    for (int x = 0; x < glyph[y].Length; x++)
+                        if (glyph[y][x] == '1') pixels[(height - y - 2) * width + x + 1] = Color.white;
+                    unknownMaterialTexture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                    unknownMaterialTexture.filterMode = FilterMode.Point;
+                    unknownMaterialTexture.SetPixels(pixels);
+                    unknownMaterialTexture.Apply(false, true);
+                    kind.Sprite = Sprite.Create(unknownMaterialTexture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f));
+                }
+            }
             return kind.Sprite;
         }
 
@@ -162,6 +215,12 @@ namespace BottleAndMachineIcon
             foreach (var icons in bottleMaterialIcons.Values) RemoveBottleMaterials(icons);
             foreach (var icons in machineMaterialIcons.Values) RemoveBottleMaterials(icons);
             bottleMaterialIcons.Clear(); machineMaterialIcons.Clear(); nextMaterialIconScan = 0;
+            // Atlas sprites belong to the game; only release our own fallback glyph.
+            var unknown = materialIconKinds[UnknownMaterialIndex];
+            if (unknown.Sprite != null) UnityEngine.Object.Destroy(unknown.Sprite);
+            unknown.Sprite = null;
+            if (unknownMaterialTexture != null) UnityEngine.Object.Destroy(unknownMaterialTexture);
+            unknownMaterialTexture = null;
         }
 
         static int MachineMaterialMask(GameItemElement machine, GameItem pot)
@@ -178,6 +237,9 @@ namespace BottleAndMachineIcon
                     case "dream_dust":
                     case "pink_alt_injector": mask = 2; break;
                     case "nightmare_dust": mask = 4; break;
+                    case "fanta_pill": mask = 8; break;
+                    case "zyanide_pill": mask = 16; break;
+                    case "birth_control_pill": mask = 32; break;
                 }
             }
             return mask;

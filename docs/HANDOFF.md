@@ -1,6 +1,32 @@
 # 当前交接
 
-## 2026-11-15 · 扩展制品与混料隐藏方案，调研完成待确认
+## 2026-11-15 · 发布已暂停，展示图降低咖啡因液面
+
+玩家曾要求提交、push、发布 0.1.1，随后明确说“等等”；已中止尚未执行的 Git 命令。核对最新提交仍为 6a02df4，0.1.1 改动留在工作区，未提交/推送/发布。玩家接着要求修改简介示例图片，发布继续暂停，不能自动恢复上传。
+
+使用内置 image_gen 编辑 docs/workshop-comparison.png：两侧咖啡因容器液面均降至瓶底，右侧中央咖啡豆图标与原液之间留出明显空隙；只改宣传图，不改游戏液体、图标布局或运行时。图下注明“基于游戏截图制作 · 容器液面已调整，左侧已去除新增图标”，不再将右侧标为未经编辑的游戏实图。
+
+最终图 1024×1024，256 色 PNG，393322 字节，满足上传工具小于 1000000 字节的限制；SHA256 为 B3A129EC08AE2038F6E1E334FD3C448E97BADFBF34C149F6B269AFB47EEFC177。保留 Media/container-mod.png、machine-mod.png 原始截图和 Media/workshop-comparison-before-liquid-edit.png 旧图，旧 HTML 为 workshop-comparison-before-liquid-edit.html。生成源图及完整提示词为 Media/workshop-comparison-low-liquid-generated.png、comparison-low-liquid-prompt.txt；workshop-comparison.html 更新为生成图的 1024 展示页。未构建/测试/部署/上传或启动游戏。
+
+## 2026-11-15 · 0.1.1 扩展路线与混料隐藏已实现，未部署
+
+玩家补充工坊文案约定，已写入 docs/DEVELOPMENT.md：简介面向玩家，末尾只保留最新版本修改，更新时替换旧摘要；工坊自带版本历史，不在简介中累计历次修改。WorkshopChangelog.txt 仅写本次更新，仓库 CHANGELOG.md 仍保留完整历史。当前简介末尾仅有 0.1.1，符合约定；未上传。
+
+后续按玩家要求更新 docs/WorkshopDescription.txt 与 WorkshopChangelog.txt：以功能和使用方式为主，补齐新增三路、同源归并、跨路线隐藏和问号，删除开发/扫描/验收内容；简介版本说明为 0.1.1。仅修改本地文案，未更新工坊在线简介或上传文件，未重新构建。
+
+玩家在本聊天明确要求按引用聊天 01a1d521-e9a3-76a2-8085-651cc60d1c6a 最后方案开始实现。已读取该聊天及最后补充：只统计已知路线，未识别成分不能直接作为第二路；无对应成品可显示问号。先将旧版调研文档和 API 输出提交为 6a02df4，再将 BottleAndMachineIcon/VERSION 推进至 0.1.1；本轮实现尚未提交/推送。
+
+MaterialIcons 已支持六条已知路线：咖啡、梦帽菇（含 nomore）、梦魇帽菇保持原料图标，新增 methylol/fanta → oxycodone_pill、zyanide → items_medical_12、contraceptive → items_medical_15，新增三图来自原生 Items/items_medical。按实际 state 中正量归并；同源不同阶段算一路，两条及以上已知路线隐藏，当前核实的唯一制品跨路线例外为空。不设痕量阈值、不按占比取主料。
+
+零已知路线时排除水/酒精、酸碱、还原剂/稳定剂、氯、lipobond_agent、营养物/植物碎屑及污染物，再对剩余已注册液体显示自建像素“？”（当前包括 synaprest、livestock_steroid、livestock_immunity、wine_extract）；不为它们猜测成品或互相归并路线。一条已知路线加未映射成分仍显示该已知路线；两条以上已知路线保持隐藏，不用问号代替。后续新增游戏成分须复查背景成分排除表，不能仅凭未在支持表就当作已知路线。问号仅创建自有 Texture/Sprite，清理时销毁，不写原生状态。
+
+空蒸发器补齐 fanta_pill、zyanide_pill、birth_control_pill 的旧助手只读标签映射；实际非空瓶（含纯溶剂/混料）不回退标签。位置、方向、间距、缩放及裁切/拖影算法保持现值，未调整布局，无需新增布局预览。
+
+build.ps1 完成：0 警告、0 错误，原生 ModScanner PASS（47 methods，capabilities none）。DLL SHA256：FAC3DF01160DDEBAA15E041833F42DA18C46D168A672186266B26313254506EF；凭据 build/validation.json，运行文件位于 build/。首次沙箱构建因无法读取用户 NuGet.Config 失败，经权限复核运行标准构建成功。游戏程序集哈希复核未变。
+
+未新增或运行测试，未部署、上传、启动游戏、操作材料/存档/订阅缓存或修改原化学助手。仅离线构建/扫描通过，工坊仍为 0.1.0。后续由玩家验收容器本体、机器本体、机器窗口中的新增三类图标；同源混合、已知跨路线隐藏、助剂/污染物不误报、未映射问号、换瓶/倒液、空蒸发器兼容、裁切/缩放/旋转/拖动和禁用/切档。专项部署仍须明确授权并记录同类模组状态，旧助手同类绘制需协调避免重复。
+
+## 2026-11-15 · 扩展制品与混料隐藏方案，调研完成待确认（历史记录，已按上节实现）
 
 玩家要求适配其它化学制品，含两种及以上原材料溶液时不显示，除非这些原料只对应唯一制品；已明确确认按原料路线计数，同源不同阶段算一类。当前仅调研，未改运行时源码、版本、布局，未构建/测试/部署/上传或启动游戏。
 

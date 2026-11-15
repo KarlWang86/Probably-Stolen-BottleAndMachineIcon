@@ -35,9 +35,11 @@ VERSION 为唯一版本源，build 同步程序集、清单与使用说明。失
 
 ## 工坊
 
+工坊简介以玩家使用方法和当前功能为主，不写构建、扫描、实现细节或开发验收信息。Steam 工坊自带版本历史，因此 docs/WorkshopDescription.txt 末尾只保留最新版本的修改摘要；更新时替换旧摘要，不逐版累积。docs/WorkshopChangelog.txt 只写本次发布的修改，完整仓库历史继续保存在 docs/CHANGELOG.md。
+
 本模组独立条目为 [3838955514](https://steamcommunity.com/sharedfiles/filedetails/?id=3838955514)，AppID 4348910。编号保存在 docs/WorkshopItemId.txt，新机器准备工作区时沿用该编号；不得复用化学助手条目 3836818025 或其 WorkshopUpload 工作区。
 
-本仓库 WorkshopUpload-BottleAndMachineIcon/ 为独立上传工作区，已忽略 Git。content/ 只含 BottleAndMachineIcon.dll、manifest.xml、使用说明.txt；配置、封面、简介、更新说明、备份与回执放 content/ 外。当前封面为 docs/workshop-comparison.png（1024×1024），排版源为 docs/workshop-comparison.html。右侧直接采用玩家提供的已装 mod 截图，左侧为内置 image_gen 去除新增图标后的还原示意；源图、还原素材及提示词保存在 docs/Media/。旧布局封面 docs/workshop-preview.png 与 docs/workshop-layout-source.html 保留。
+本仓库 WorkshopUpload-BottleAndMachineIcon/ 为独立上传工作区，已忽略 Git。content/ 只含 BottleAndMachineIcon.dll、manifest.xml、使用说明.txt；配置、封面、简介、更新说明、备份与回执放 content/ 外。当前封面为 docs/workshop-comparison.png（1024×1024），排版源为 docs/workshop-comparison.html。当前展示图基于玩家截图由内置 image_gen 编辑：左侧去除新增图标，两侧容器液面均已降低以避免与咖啡豆图标重叠；图下注明编辑情况。原始截图、旧图、生成源图及提示词保存在 docs/Media/，修改前 HTML 为 docs/workshop-comparison-before-liquid-edit.html。最终 PNG 为 1024×1024、256 色以符合上传大小限制。旧布局封面 docs/workshop-preview.png 与 docs/workshop-layout-source.html 保留。
 
 显式发布步骤（在仓库根目录按上文 PowerShell 5 前缀执行）：
 
