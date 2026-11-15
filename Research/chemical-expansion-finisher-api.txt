@@ -1,0 +1,23 @@
+Assembly: Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+SHA256: 725CB999D019DFF1FF31BED353C7F9BB8D81A7605A15DE1F80F5A3A6CF7B1D05
+System.Collections.Generic.List`1<ChemFinisherRecipe> ChemFinisherRecipe::InitRecipes()
+System.Boolean ChemFinisherRecipe::CanOutput(GameItem)
+  0: GameItem container None
+ChemFinisherRecipe ChemFinisherRecipe::GetRecipeById(System.String)
+  0: System.String id None
+System.Void ChemFinisherRecipe::SetCompositionStreetStandard(GameItem,System.String)
+  0: GameItem chemicalItem None
+  1: System.String id None
+System.Void ChemFinisherRecipe::SetCompositionByPurity(GameItem,System.Int32,System.Int32,System.String)
+  0: GameItem chemicalItem None
+  1: System.Int32 minPurity None
+  2: System.Int32 maxPurity None
+  3: System.String id None
+System.Void ChemFinisherRecipe::SetCompositionByPurity(GameItem,System.Int32,System.Int32,System.Int32,System.String)
+  0: GameItem chemicalItem None
+  1: System.Int32 minPurity None
+  2: System.Int32 maxPurity None
+  3: System.Int32 requiredVolume None
+  4: System.String activeIngredientId None
+System.Void ChemFinisherRecipe::.ctor()
+System.Void ChemFinisherRecipe::.cctor()
