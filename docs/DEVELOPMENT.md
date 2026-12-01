@@ -1,6 +1,6 @@
 # 开发操作
 
-当前发布版本为 0.1.1，已上传 Steam 工坊并通过构建和原生扫描，新增路线与混料行为的游戏内验收待完成。发布指上传 Steam 工坊条目 3838955514，玩家订阅即可使用；已有 GitHub Release 保留，后续不再创建 GitHub Release。脚本从化学助手迁入后已改用本 mod 标识。
+当前发布版本为 0.1.2，已上传 Steam 工坊并通过构建和原生扫描，Vanilla Chemistry Expansion 兼容的游戏内验收待完成。发布指上传 Steam 工坊条目 3838955514，玩家订阅即可使用；已有 GitHub Release 保留，后续不再创建 GitHub Release。脚本从化学助手迁入后已改用本 mod 标识。
 
 ## 环境与路径
 

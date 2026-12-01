@@ -8,6 +8,8 @@
 
 构建 0 警告、0 错误。ModScanner PASS（49 methods，capabilities none），DLL SHA256 为 `6E086460920255B4F5E227ACBF0F9B3A72EBE6103F32B452F0BFB5CAFA8D1964`，留档位于 `releases/0.1.2-20261202-032513-359/`。
 
+实现提交为 `6701459`。0.1.2 已发布至独立工坊条目 3838955514。Steam 的 english 运行文件和简介提交、schinese 简介提交均返回 `k_EResultOK`，无需接受协议。三个运行文件哈希与扫描凭据一致，回执位于 `WorkshopUpload-BottleAndMachineIcon/upload-result-0.1.2.json`。未运行测试或启动游戏。
+
 ## 2026-12-02 · Vanilla Chemistry Expansion 九项兼容性调研
 
 首轮按相似名称查到了 Amkce 的 [AZ] 原版化学拓展 3841251094。正确目标为 Louis le Roi Soleil 的原版化学扩展 3832077837，模组 ID `vanilla_chem_ext`。用户订阅后，已从本机下载完成的 1.11.1 安装包静态复核全部九项的成分或配方 ID、成品和图像来源，以及成型机配方选择与典型机器槽位，详见 `docs/NATIVE_API.md`。下一阶段可在 BottleAndMachineIcon 内实现可选的只读兼容，游戏内显示待验收。仅调研，未改运行时、布局或版本，未构建/测试、启动游戏、部署或修改订阅缓存。
