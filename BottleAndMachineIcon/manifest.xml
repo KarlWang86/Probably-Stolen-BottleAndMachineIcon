@@ -3,8 +3,8 @@
   <ID>bottle_and_machine_icon</ID>
   <Name>容器与机器图标 / Bottle and Machine Icons</Name>
   <Author>wangkan</Author>
-  <ModVersion>0.1.1</ModVersion>
-  <Description>容器与机器图标0.1.1。按实际成分显示六条原料路线，已知跨路线混料隐藏，未映射主料显示问号。覆盖容器、机器本体及机器窗口容器槽。只读显示。</Description>
+  <ModVersion>0.1.2</ModVersion>
+  <Description>按成分显示容器与机器图标。启用 Vanilla Chemistry Expansion 后支持扩展成分和部分成型配方图标。</Description>
   <GameVersions><Version>0.46</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>BottleAndMachineIcon.dll</Assembly></Assemblies>

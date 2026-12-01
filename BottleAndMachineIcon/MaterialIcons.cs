@@ -20,6 +20,10 @@ namespace BottleAndMachineIcon
         const string PlantAtlas = "Items/items_hydroponic_plant", MedicalAtlas = "Items/items_medical";
         const int UnknownMaterialIndex = 6;
         const int UnknownMaterialMask = 1 << UnknownMaterialIndex;
+        const string ExpansionId = "vanilla_chem_ext";
+        const int CrackineMask = 1 << 8, LargeCrackineMask = 1 << 13;
+        const int WineMask = 1 << 14, BeerMask = 1 << 15, ChlorineTabletsMask = 1 << 16;
+        static LoadedMod expansion;
         // One entry per source route, including every confirmed intermediate stage.
         // Native HandleNomoreReaction converts dream_cap_extract into nomore.
         static readonly MaterialIconKind[] materialIconKinds = {
@@ -29,7 +33,17 @@ namespace BottleAndMachineIcon
             new MaterialIconKind(MedicalAtlas, "oxycodone_pill", "methylol", "fanta"),
             new MaterialIconKind(MedicalAtlas, "items_medical_12", "zyanide"),
             new MaterialIconKind(MedicalAtlas, "items_medical_15", "contraceptive"),
-            new MaterialIconKind(null, null)
+            new MaterialIconKind(null, null),
+            new MaterialIconKind(ExpansionId, "dream_toxin_injector", "dream_toxin"),
+            new MaterialIconKind(ExpansionId, "vce_crackine_vial", "vce_crackine_powder"),
+            new MaterialIconKind(ExpansionId, "vce_incapacitant_vial", "vce_lantern_ester"),
+            new MaterialIconKind(ExpansionId, "vce_antibiotic", "vce_cephalosporin"),
+            new MaterialIconKind(ExpansionId, "vce_dynamite", "vce_tnt"),
+            new MaterialIconKind(ExpansionId, "nc_pu_ampoule", "nc_plutonium"),
+            new MaterialIconKind(ExpansionId, "vce_crackine_vial_l"),
+            new MaterialIconKind("Items/items_winemaking", "wine_bottle"),
+            new MaterialIconKind(ExpansionId, "ia_beer_keg"),
+            new MaterialIconKind("Items/items_amenities", "water_tablet_container")
         };
         // Background components never create a source route or an unknown-material badge.
         static readonly HashSet<string> nonMaterialLiquids = new HashSet<string>(StringComparer.Ordinal) {
@@ -39,7 +53,7 @@ namespace BottleAndMachineIcon
             "debris", "plant_matter", "protein", "fat", "starch", "sugar"
         };
         static readonly HashSet<string> knownMaterialLiquids = new HashSet<string>(
-            materialIconKinds.SelectMany(kind => kind.Liquids), StringComparer.Ordinal);
+            materialIconKinds.Take(UnknownMaterialIndex).SelectMany(kind => kind.Liquids), StringComparer.Ordinal);
         static Texture2D unknownMaterialTexture;
 
         sealed class BottleMaterialIcons
@@ -47,6 +61,7 @@ namespace BottleAndMachineIcon
             public GameItemElement Item;
             public GameItem WorkPot;
             public int Mask;
+            public int SlotMask;
             public readonly List<TreeNodeRender> Main = new List<TreeNodeRender>(), Drag = new List<TreeNodeRender>();
         }
         static readonly Dictionary<GameItemElement, BottleMaterialIcons> bottleMaterialIcons = new Dictionary<GameItemElement, BottleMaterialIcons>();
@@ -62,11 +77,14 @@ namespace BottleAndMachineIcon
             return item.state.dict.TryGetValue(Liquid.GetCurrentPartFromId(id), out var tag) ? Math.Max(0, tag.GetInt()) : 0;
         }
         static long LiveLiquidVolume(GameItem item) => Liquid.Liquids.Sum(x => (long)LiveLiquidAmount(item, x.identifier));
+        static bool HasExpansion => expansion != null && expansion.IsEnabled;
+
         static int MaterialMask(GameItem item)
         {
             if (item == null || !item.IsTag(WaterHelper.LIQUID_CONTAINER_TAG)) return 0;
             int mask = 0;
-            for (int i = 0; i < UnknownMaterialIndex; i++)
+            int routeLimit = HasExpansion ? materialIconKinds.Length : UnknownMaterialIndex;
+            for (int i = 0; i < routeLimit; i++)
                 if (materialIconKinds[i].Liquids.Any(id => LiveLiquidAmount(item, id) > 0)) mask |= 1 << i;
             // No verified cross-route combination has a unique product yet. Keep the
             // whitelist empty rather than inferring a product from proportions/reagents.
@@ -82,6 +100,8 @@ namespace BottleAndMachineIcon
         static Sprite MaterialSprite(int index)
         {
             var kind = materialIconKinds[index];
+            if (kind.Atlas == ExpansionId)
+                return HasExpansion && expansion.Sprites.TryGetValue(kind.SpriteName, out var sprite) ? sprite : null;
             if (kind.Sprite == null)
             {
                 if (index != UnknownMaterialIndex)
@@ -215,6 +235,7 @@ namespace BottleAndMachineIcon
             foreach (var icons in bottleMaterialIcons.Values) RemoveBottleMaterials(icons);
             foreach (var icons in machineMaterialIcons.Values) RemoveBottleMaterials(icons);
             bottleMaterialIcons.Clear(); machineMaterialIcons.Clear(); nextMaterialIconScan = 0;
+            expansion = null;
             // Atlas sprites belong to the game; only release our own fallback glyph.
             var unknown = materialIconKinds[UnknownMaterialIndex];
             if (unknown.Sprite != null) UnityEngine.Object.Destroy(unknown.Sprite);
@@ -223,9 +244,30 @@ namespace BottleAndMachineIcon
             unknownMaterialTexture = null;
         }
 
-        static int MachineMaterialMask(GameItemElement machine, GameItem pot)
+        static int MachineMaterialMask(GameItemElement machine, GameItem pot, out int slotMask)
         {
             int mask = MaterialMask(pot);
+            slotMask = 0;
+            if (HasExpansion && machine.IsID("chem_finisher"))
+            {
+                const string recipeTag = "SELECTED_CHEM_ID_TAG";
+                if (machine.IsTag(recipeTag))
+                {
+                    switch (machine.GetTagReadonly(recipeTag).GetString())
+                    {
+                        case "ia.blended_wine": return WineMask;
+                        case "ia.beer_keg": return BeerMask;
+                        case "vce_crackine_vial_l":
+                            if (mask == CrackineMask) return slotMask = LargeCrackineMask;
+                            break;
+                        case "vce_chlorine_tablets":
+                            if (pot != null && pot.IsID("vce_gas_canister") && pot.state?.dict != null
+                                && pot.state.dict.TryGetValue("VCE_GAS_CL2_INT", out var chlorine) && chlorine.GetInt() > 0)
+                                return slotMask = ChlorineTabletsMask;
+                            break;
+                    }
+                }
+            }
             // An empty remembered evaporator keeps its material marker so its assigned line is visible.
             if (mask == 0 && machine.IsID("evaporator") && (pot == null || LiveLiquidVolume(pot) == 0))
             {
@@ -245,17 +287,20 @@ namespace BottleAndMachineIcon
             return mask;
         }
 
-        static void RefreshMachineMaterials(GameItemElement machine, HashSet<GameItemElement> live)
+        static void RefreshMachineMaterials(GameItemElement machine, HashSet<GameItemElement> live,
+            Dictionary<GameItem, int> slotMasks)
         {
             if (machine.IsDestroyed() || machine.isDebugMenu || machine.middle == null) return;
-            var pot = ItemReader.WorkPot(machine);
-            int mask = MachineMaterialMask(machine, pot);
+            var pot = ItemReader.WorkPot(machine, HasExpansion);
+            int mask = MachineMaterialMask(machine, pot, out int slotMask);
             machineMaterialIcons.TryGetValue(machine, out var icons);
             if (mask == 0) return;
             live.Add(machine);
             if (icons == null) machineMaterialIcons.Add(machine, icons = new BottleMaterialIcons { Item = machine });
             icons.Mask = mask;
             icons.WorkPot = pot;
+            icons.SlotMask = slotMask;
+            if (slotMask != 0) slotMasks[pot] = slotMask;
         }
 
         static void TickMaterialIcons()
@@ -268,33 +313,41 @@ namespace BottleAndMachineIcon
             // Watch existing displays every frame, so swaps/composition changes do not wait
             // for periodic discovery. The scan also discovers previously empty/hidden bottles.
             foreach (var pair in bottleMaterialIcons)
-                if (pair.Key.IsDestroyed() || MaterialMask(pair.Key) != pair.Value.Mask) nextMaterialIconScan = 0;
+                if (pair.Key.IsDestroyed() || (pair.Value.SlotMask == 0 && MaterialMask(pair.Key) != pair.Value.Mask))
+                    nextMaterialIconScan = 0;
             foreach (var pair in machineMaterialIcons)
             {
-                var pot = ItemReader.WorkPot(pair.Key);
-                if (pair.Key.IsDestroyed() || pot != pair.Value.WorkPot || MachineMaterialMask(pair.Key, pot) != pair.Value.Mask)
+                var pot = ItemReader.WorkPot(pair.Key, HasExpansion);
+                if (pair.Key.IsDestroyed() || pot != pair.Value.WorkPot
+                    || MachineMaterialMask(pair.Key, pot, out int slotMask) != pair.Value.Mask || slotMask != pair.Value.SlotMask)
                     nextMaterialIconScan = 0;
             }
             if (Time.unscaledTime >= nextMaterialIconScan)
             {
                 nextMaterialIconScan = Time.unscaledTime + 0.25f;
+                expansion = ModLoader.Mods.Find(mod => mod?.IsEnabled == true && mod.Manifest?.ID == ExpansionId);
                 var all = ItemReader.Scan();
                 var liveBottles = new HashSet<GameItemElement>();
                 var liveMachines = new HashSet<GameItemElement>();
+                var slotMasks = new Dictionary<GameItem, int>();
+                foreach (var item in all)
+                    if (item is GameItemElement machine && item.IsTag("MACHINE"))
+                        RefreshMachineMaterials(machine, liveMachines, slotMasks);
                 foreach (var item in all)
                 {
                     if (item is GameItemElement element && !element.IsDestroyed() && !item.isDebugMenu)
                     {
                         int mask = MaterialMask(item);
+                        if (slotMasks.TryGetValue(item, out int slotMask)) mask = slotMask;
                         if (mask != 0 && element.middle != null)
                         {
                             liveBottles.Add(element);
                             if (!bottleMaterialIcons.TryGetValue(element, out var icons))
                                 bottleMaterialIcons.Add(element, icons = new BottleMaterialIcons { Item = element });
                             icons.Mask = mask;
+                            icons.SlotMask = slotMask;
                         }
                     }
-                    if (item is GameItemElement machine && item.IsTag("MACHINE")) RefreshMachineMaterials(machine, liveMachines);
                 }
                 foreach (var item in bottleMaterialIcons.Keys.Where(x => !liveBottles.Contains(x)).ToArray())
                 { RemoveBottleMaterials(bottleMaterialIcons[item]); bottleMaterialIcons.Remove(item); }

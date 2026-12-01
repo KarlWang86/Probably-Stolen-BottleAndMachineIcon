@@ -21,11 +21,20 @@ namespace BottleAndMachineIcon
             foreach (var child in node.children.ToArray()) Visit(child, found, seen, depth + 1);
         }
 
-        internal static GameItem WorkPot(GameItem machine)
+        internal static GameItem WorkPot(GameItem machine, bool hasExpansion)
         {
             if (machine == null || (machine is GameItemElement rendered && rendered.IsDestroyed())
                 || !(machine.contentWindow?.childElement is MachineryPanelRow row)) return null;
-            return FindSlot(row.GetPanel("container")?.content, new HashSet<object>(), 0)?.childItem;
+            string panel = "container";
+            if (hasExpansion)
+            {
+                switch (machine.identifier)
+                {
+                    case "vce_hplc": panel = "sample"; break;
+                    case "vce_fermenter": panel = "feed"; break;
+                }
+            }
+            return FindSlot(row.GetPanel(panel)?.content, new HashSet<object>(), 0)?.childItem;
         }
 
         // Only traverse the machine's own UI tree; never descend into a contained item's slots.

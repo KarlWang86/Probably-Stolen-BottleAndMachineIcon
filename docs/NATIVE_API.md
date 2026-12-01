@@ -25,6 +25,7 @@
 - 酒与啤酒的成型条目 `ia.blended_wine`、`ia.beer_keg` 共用 `alcohol` 作为 activeIngredientId。酒的成品另存配比，啤酒桶有物品 ID 和余量标签。成型机可只读 `SELECTED_CHEM_ID_TAG` 区分所选配方，图标只表明当前选择，不能据此判断输入符合配方。消毒片 `vce_chlorine_tablets` 适合识别该配方与带氯气罐的场景，保留普通容器把氯视为背景成分的行为。梦魔菌毒素成液可直接识别，尚未形成该液时的双路线按既有规则隐藏。
 - 同一扩展的电解机用 `container`，高效液相色谱用 `sample`，发酵罐有 `strain` 槽，蒸馏装置的 `collect` 是接收端。机身标记应逐台按槽位语义决定；异相分液漏斗等需另核实内部状态。定向原生查询证据存本地 `Research/local-vanilla-selected-recipe-il.txt`。
 - 本地包 `Textures/Items` 含上述六项成品及啤酒桶的图像，快克因有大小瓶两张。勾兑葡萄酒沿用原生物品 `wine_bottle`，消毒片可用原生图集 `Items/items_amenities` 的 `water_tablet_container`。瓶身贴图应通过已加载资源读取，游戏内渲染仍待验收。
+- 实现时核实 `ModLoader.Mods`、`LoadedMod.IsEnabled` 和 `LoadedMod.Sprites`，扩展图标使用安装包纹理的文件名主体作为键。原生成型机物品 ID 为 `chem_finisher`，输入面板为 `container`。氯气罐为 `vce_gas_canister`，`GasCanister.TagOf` 将气体代码转成大写，实际状态键为 `VCE_GAS_CL2_INT`。酒瓶的原生图集为 `Items/items_winemaking`。发酵罐液体进料槽为 `feed`，菌株槽单独用于菌株。
 
 ## 2026-12-02 · 本地另一个 [AZ] 原版化学拓展（3841251094）
 
