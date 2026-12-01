@@ -17,3 +17,18 @@
 
 - 0.1.1 实现前再次核对上述程序集哈希未变，复用 Liquid.InitLiquid 缓存确认成分 ID。背景排除：water/alcohol、acid/base、reducing_agent/stabilizing_agent、chlorine/lipobond_agent、protein/fat/starch/sugar/plant_matter，以及 heavy_metal/microbe/organic_waste/mineral/chemical_contaminant/physical_contaminant/microplastic/debris。它们不形成路线或问号。synaprest、livestock_steroid、livestock_immunity、wine_extract 当前没有核实成品映射，零已知路线时使用问号；与已知路线混合不直接形成第二条已知路线。未来原生成分变化须重新核对分类。
 - 原生医疗图标已接入只读图集加载；未知主料问号使用自有像素 Sprite/Texture，不假定存在未核实的原生问号图标，不调用物品工厂。离线扫描通过不证明图集显示及游戏内裁切正确。
+
+## 2026-12-02 · 目标模组 Vanilla Chemistry Expansion（3832077837）
+
+- 作者工坊页的 Products 节列出玩家留言全部九项。本机 Steam 工坊已下载 1.11.1（清单 `8940271073781719792`），模组 ID `vanilla_chem_ext`，入口 `VanillaChemExt.dll`，SHA256 `0C497669C0A2CCE902A2F6EC77094C648637C434FD39EA9C4D27F8D8F4FB17FD`。已用安装包定向复核下列映射与槽位，未执行游戏方法。证据存本地 `Research/local-vce3832077837-*-il.txt`。[工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3832077837) · [源码快照](https://github.com/Wladyslavv/Vanilla_Chemistry_Expansion/tree/38e817be60d530bbfacecae056d58e21b4e5fb95)
+- 可按液体 ID 读取梦魔菌毒素 `dream_toxin`、快克因 `vce_crackine_powder`、失能剂 `vce_lantern_ester`、抗生素 `vce_cephalosporin`、炸药 `vce_tnt`、钚安瓿 `nc_plutonium` 对应的瓶内成分。成品 ID 分别为 `dream_toxin.injector`、`vce_crackine_vial` / `vce_crackine_vial_l`、`vce_incapacitant_vial`、`vce_antibiotic`、`vce_dynamite`、`nc.pu_ampoule`。扩展图可从已加载的同 ID 模组资源表读取。
+- 酒与啤酒的成型条目 `ia.blended_wine`、`ia.beer_keg` 共用 `alcohol` 作为 activeIngredientId。酒的成品另存配比，啤酒桶有物品 ID 和余量标签。成型机可只读 `SELECTED_CHEM_ID_TAG` 区分所选配方，图标只表明当前选择，不能据此判断输入符合配方。消毒片 `vce_chlorine_tablets` 适合识别该配方与带氯气罐的场景，保留普通容器把氯视为背景成分的行为。梦魔菌毒素成液可直接识别，尚未形成该液时的双路线按既有规则隐藏。
+- 同一扩展的电解机用 `container`，高效液相色谱用 `sample`，发酵罐有 `strain` 槽，蒸馏装置的 `collect` 是接收端。机身标记应逐台按槽位语义决定；异相分液漏斗等需另核实内部状态。定向原生查询证据存本地 `Research/local-vanilla-selected-recipe-il.txt`。
+- 本地包 `Textures/Items` 含上述六项成品及啤酒桶的图像，快克因有大小瓶两张。勾兑葡萄酒沿用原生物品 `wine_bottle`，消毒片可用原生图集 `Items/items_amenities` 的 `water_tablet_container`。瓶身贴图应通过已加载资源读取，游戏内渲染仍待验收。
+
+## 2026-12-02 · 本地另一个 [AZ] 原版化学拓展（3841251094）
+
+- 本机工坊 3841251094 为 Amkce 的 [AZ] 原版化学拓展 2.2.10，ID `amkce.vanilla_chemistry_expansion`。`Catalog.RegisterRules` 将扩展液体加入 `Liquid.Liquids` / `Liquid.LiquidDict`，使用 `CURRENT_PART_` 成分键。`Catalog.GetSprite` 从对应 `LoadedMod.Sprites` 取图；现有图标代码走原生图集，兼容层可按已加载的模组 ID 和资源键只读取图。
+- 扩展的双相过滤器、离心分离器、蒸馏器、制备型液相色谱、香水调配机均有 `input` 面板。现有机身图标只查 `container`，需要按已核实的机型添加输入槽映射。各槽瓶身仍按实际液体读取，机身可沿用输入瓶的标记与现有布局。
+- 本地扩展的本地化与注册数据可确认吗啡、可待因、阿司匹林、对乙酰氨基酚等内容。原生程序集哈希与 2026-11-15 记录一致，原生成型列表仍为七项。本节记录仅适用于 [AZ] 条目。
+- 定向查询证据仅存本地 `Research/local-vce-*-il.txt`、`Research/local-vanilla-*-il.txt`。未执行游戏方法。

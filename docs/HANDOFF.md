@@ -1,5 +1,9 @@
 # 当前交接
 
+## 2026-12-02 · Vanilla Chemistry Expansion 九项兼容性调研
+
+首轮按相似名称查到了 Amkce 的 [AZ] 原版化学拓展 3841251094。正确目标为 Louis le Roi Soleil 的原版化学扩展 3832077837，模组 ID `vanilla_chem_ext`。用户订阅后，已从本机下载完成的 1.11.1 安装包静态复核全部九项的成分或配方 ID、成品和图像来源，以及成型机配方选择与典型机器槽位，详见 `docs/NATIVE_API.md`。下一阶段可在 BottleAndMachineIcon 内实现可选的只读兼容，游戏内显示待验收。仅调研，未改运行时、布局或版本，未构建/测试、启动游戏、部署或修改订阅缓存。
+
 ## 2026-11-15 · 0.1.1 已发布 Steam 工坊，Git 推送目标已确认
 
 玩家重新要求发布 0.1.1，已恢复执行：release.ps1 重新构建/扫描并本地留档，prepare-workshop.ps1 核对载荷后，publish-workshop.ps1 更新独立条目 3838955514。english（运行文件/封面/简介）及 schinese（简介）均成功，自动回执状态 submitted，两次均为 k_EResultOK 且无需接受协议。最新简介末尾仅保留 0.1.1 修改摘要，使用低液面展示图，未新建 GitHub Release。
