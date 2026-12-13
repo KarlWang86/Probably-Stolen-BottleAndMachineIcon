@@ -6,6 +6,11 @@
 - 0.4.6按玩家截图与已确认预览修正图标定位：GameItemElement.middle不等于槽位实际瓶图边界，库存gridSize×modifiedShape不能用于推算所有机器槽位图片坐标。改从background/fakeBackground的RectTransform.GetWorldCorners读取世界边界，转到middle/fakeMiddle局部空间并与有效祖先RectMask2D/Mask相交；节点用中心锚点/localPosition居中纵排。机器同样叠加本体左上横排，停止使用PixelWindow.AddHeaderButton。Unity几何运算只读，不修改原生物品形状或窗口布局；实际裁切/位置仍需游戏内验收。
 - 原材料图标0.4.5：HydroponicDirectory.CoffeeBean/DreamCap/NightmareCap的原生sprite分别为Items/items_hydroponic_plant下coffee_bean/dream_cap/nightmare_cap；RenderHandler.TryLoadFromAtlas只读加载。HandleNomoreReaction消耗dream_cap_extract，故nomore也映射梦帽菇。TreeNodeRender.Instantiate().SetParent可建立独立显示节点；GameItemElement.middle/fakeMiddle为占格原点，rotator/fakeRotator才施加物品旋转；background/fakeBackground的image.enabled及alpha表示原生实物/拖影显隐。PixelWindow.AddHeaderButton经MachineryValidate在右上由右到左布置并为标题留宽，RemoveHeaderButton只ResetParent、不销毁，故需另外Destroy自建按钮节点。证据Research/containericons-*-il.txt；纯显示，无新增Harmony补丁。
 
+## 2026-12-12 · 图标位置设置入口调研
+
+- 游戏模组详情通过齿轮按钮调用 `ModUIManager.OpenSelectedModSettings`，所选模组有 `ModConfig` 条目时打开原生 `ModConfigWindow`。带 `Choices` 的配置条目会显示为下拉框。应用时原生窗口保存到 `Application.persistentDataPath/ModConfigs`，并发出 `ModHook.OnModConfigApplied`。单个设置可声明无需重启。
+- `ModConfig.For` 首次创建时加载配置，注册条目时反序列化已有值。0.1.3 注册后读取 `Value`，再通过 `ConfigEntry<string>.OnChanged` 接收变化。证据位于本地 `Research/layout-entry-*-il.txt`。
+
 ## 2026-11-15 · 扩展化学制品图标（已于 0.1.1 实现）
 
 - 游戏 Assembly-CSharp.dll SHA256 仍为 725CB999D019DFF1FF31BED353C7F9BB8D81A7605A15DE1F80F5A3A6CF7B1D05。复用同哈希原生制剂配方/液体缓存，补查 ChemicalHelper 的 HandleMethylolHeatReaction、HandleFantaHeat、HandleNomoreReaction 及 MedsItemDirectory 的相关物品定义。仅元数据/IL，不执行游戏方法。

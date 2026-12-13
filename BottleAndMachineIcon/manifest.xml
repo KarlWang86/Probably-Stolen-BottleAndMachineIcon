@@ -3,7 +3,7 @@
   <ID>bottle_and_machine_icon</ID>
   <Name>容器与机器图标 / Bottle and Machine Icons</Name>
   <Author>wangkan</Author>
-  <ModVersion>0.1.2</ModVersion>
+  <ModVersion>0.1.3</ModVersion>
   <Description>按成分显示容器与机器图标。启用 Vanilla Chemistry Expansion 后支持扩展成分和部分成型配方图标。</Description>
   <GameVersions><Version>0.46</Version></GameVersions>
   <Prerequisites />

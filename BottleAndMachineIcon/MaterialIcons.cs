@@ -59,13 +59,12 @@ namespace BottleAndMachineIcon
         sealed class BottleMaterialIcons
         {
             public GameItemElement Item;
-            public GameItem WorkPot;
             public int Mask;
-            public int SlotMask;
             public readonly List<TreeNodeRender> Main = new List<TreeNodeRender>(), Drag = new List<TreeNodeRender>();
         }
         static readonly Dictionary<GameItemElement, BottleMaterialIcons> bottleMaterialIcons = new Dictionary<GameItemElement, BottleMaterialIcons>();
         static readonly Dictionary<GameItemElement, BottleMaterialIcons> machineMaterialIcons = new Dictionary<GameItemElement, BottleMaterialIcons>();
+        static readonly Dictionary<Transform, bool> activeMaterialMasks = new Dictionary<Transform, bool>();
         static readonly Vector3[] materialIconCorners = new Vector3[4];
         static float nextMaterialIconScan;
 
@@ -76,7 +75,12 @@ namespace BottleAndMachineIcon
             if (item?.state?.dict == null) return 0;
             return item.state.dict.TryGetValue(Liquid.GetCurrentPartFromId(id), out var tag) ? Math.Max(0, tag.GetInt()) : 0;
         }
-        static long LiveLiquidVolume(GameItem item) => Liquid.Liquids.Sum(x => (long)LiveLiquidAmount(item, x.identifier));
+        static bool HasLiveLiquid(GameItem item)
+        {
+            foreach (var liquid in Liquid.Liquids)
+                if (LiveLiquidAmount(item, liquid.identifier) > 0) return true;
+            return false;
+        }
         static bool HasExpansion => expansion != null && expansion.IsEnabled;
 
         static int MaterialMask(GameItem item)
@@ -85,16 +89,21 @@ namespace BottleAndMachineIcon
             int mask = 0;
             int routeLimit = HasExpansion ? materialIconKinds.Length : UnknownMaterialIndex;
             for (int i = 0; i < routeLimit; i++)
-                if (materialIconKinds[i].Liquids.Any(id => LiveLiquidAmount(item, id) > 0)) mask |= 1 << i;
-            // No verified cross-route combination has a unique product yet. Keep the
-            // whitelist empty rather than inferring a product from proportions/reagents.
-            if ((mask & (mask - 1)) != 0) return 0;
+                foreach (var id in materialIconKinds[i].Liquids)
+                {
+                    if (LiveLiquidAmount(item, id) == 0) continue;
+                    // No verified cross-route combination has a unique product yet.
+                    if (mask != 0) return 0;
+                    mask = 1 << i;
+                    break;
+                }
             if (mask != 0) return mask;
             // Unmapped material is not another *known* route. Only use '?' when no
             // known route is present; ordinary solvents, nutrients and dirt are excluded.
-            return Liquid.Liquids.Any(liquid => !knownMaterialLiquids.Contains(liquid.identifier)
-                && !nonMaterialLiquids.Contains(liquid.identifier)
-                && LiveLiquidAmount(item, liquid.identifier) > 0) ? UnknownMaterialMask : 0;
+            foreach (var liquid in Liquid.Liquids)
+                if (!knownMaterialLiquids.Contains(liquid.identifier) && !nonMaterialLiquids.Contains(liquid.identifier)
+                    && LiveLiquidAmount(item, liquid.identifier) > 0) return UnknownMaterialMask;
+            return 0;
         }
 
         static Sprite MaterialSprite(int index)
@@ -175,7 +184,8 @@ namespace BottleAndMachineIcon
             var parent = dragging ? item.fakeMiddle : item.middle;
             var background = dragging ? item.fakeBackground : item.background;
             var nodes = dragging ? icons.Drag : icons.Main;
-            if (parent == null || background == null || background.image == null)
+            var image = background == null ? null : background.image;
+            if (parent == null || image == null || !image.isActiveAndEnabled)
             {
                 HideMaterialNodes(nodes);
                 return;
@@ -188,37 +198,51 @@ namespace BottleAndMachineIcon
             MaterialBounds(background.rectTransform, parent.rectTransform, out var min, out var max);
             for (Transform ancestor = background.rectTransform.parent; ancestor != null; ancestor = ancestor.parent)
             {
-                var rectMask = ancestor.GetComponent<RectMask2D>();
-                var mask = ancestor.GetComponent<Mask>();
-                if ((rectMask != null && rectMask.isActiveAndEnabled) || (mask != null && mask.isActiveAndEnabled))
+                if (!activeMaterialMasks.TryGetValue(ancestor, out bool clips))
                 {
-                    MaterialBounds((RectTransform)ancestor, parent.rectTransform, out var clipMin, out var clipMax);
-                    min = Vector2.Max(min, clipMin); max = Vector2.Min(max, clipMax);
+                    var rectMask = ancestor.GetComponent<RectMask2D>();
+                    var mask = ancestor.GetComponent<Mask>();
+                    clips = (rectMask != null && rectMask.isActiveAndEnabled) || (mask != null && mask.isActiveAndEnabled);
+                    activeMaterialMasks.Add(ancestor, clips);
                 }
+                if (!clips) continue;
+                MaterialBounds((RectTransform)ancestor, parent.rectTransform, out var clipMin, out var clipMax);
+                min = Vector2.Max(min, clipMin); max = Vector2.Min(max, clipMax);
             }
             float width = max.x - min.x, height = max.y - min.y;
             if (width <= 4 || height <= 4) { HideMaterialNodes(nodes); return; }
             float grid = UISettings.current.gridSize;
-            // Leave one cell (at most half the width) at the machine's top-right for status mods.
+            // Keep the original machine icon size at every anchor.
             float statusSpace = machine ? Mathf.Min(grid, width * 0.5f) : 0;
             float size = Mathf.Max(1, machine
                 ? Mathf.Min(grid, height - 4, (width - 4 - statusSpace - (count - 1)) / count)
                 : Mathf.Min(grid, width - 4, (height - 4 - (count - 1)) / count));
-            float stackHeight = count * size + count - 1;
+            float stackLength = count * size + count - 1;
             var center = (min + max) * 0.5f;
+            if (machine)
+            {
+                float horizontalInset = 2 + stackLength * 0.5f;
+                float verticalInset = 2 + size * 0.5f;
+                center.x = Mathf.Lerp(min.x + horizontalInset, max.x - horizontalInset, machineAnchor.x);
+                center.y = Mathf.Lerp(max.y - verticalInset, min.y + verticalInset, machineAnchor.y);
+            }
             int row = 0;
             for (int i = 0; i < materialIconKinds.Length; i++)
             {
                 if ((icons.Mask & (1 << i)) == 0) continue;
                 var node = MaterialNode(nodes, row, parent);
                 node.image.sprite = MaterialSprite(i);
-                node.image.color = new Color(1, 1, 1, background.image.color.a);
-                node.image.enabled = background.image.enabled && node.image.sprite != null;
-                node.rectTransform.sizeDelta = new Vector2(size, size);
-                node.rectTransform.localPosition = machine
-                    ? new Vector3(min.x + 2 + size * 0.5f + row * (size + 1), max.y - 2 - size * 0.5f, 0)
-                    : new Vector3(center.x, center.y + stackHeight * 0.5f - size * 0.5f - row * (size + 1), 0);
-                node.rectTransform.SetAsLastSibling();
+                node.image.color = new Color(1, 1, 1, image.color.a);
+                node.image.enabled = node.image.sprite != null;
+                var rect = node.rectTransform;
+                var dimensions = new Vector2(size, size);
+                float offset = row * (size + 1) - (stackLength - size) * 0.5f;
+                var position = machine
+                    ? new Vector3(center.x + offset, center.y, 0)
+                    : new Vector3(center.x, center.y - offset, 0);
+                if (!rect.sizeDelta.Equals(dimensions)) rect.sizeDelta = dimensions;
+                if (!rect.localPosition.Equals(position)) rect.localPosition = position;
+                if (rect.GetSiblingIndex() != parent.rectTransform.childCount - 1) rect.SetAsLastSibling();
                 row++;
             }
             for (int i = row; i < nodes.Count; i++) if (nodes[i] != null) nodes[i].image.enabled = false;
@@ -235,6 +259,7 @@ namespace BottleAndMachineIcon
             foreach (var icons in bottleMaterialIcons.Values) RemoveBottleMaterials(icons);
             foreach (var icons in machineMaterialIcons.Values) RemoveBottleMaterials(icons);
             bottleMaterialIcons.Clear(); machineMaterialIcons.Clear(); nextMaterialIconScan = 0;
+            activeMaterialMasks.Clear();
             expansion = null;
             // Atlas sprites belong to the game; only release our own fallback glyph.
             var unknown = materialIconKinds[UnknownMaterialIndex];
@@ -269,7 +294,7 @@ namespace BottleAndMachineIcon
                 }
             }
             // An empty remembered evaporator keeps its material marker so its assigned line is visible.
-            if (mask == 0 && machine.IsID("evaporator") && (pot == null || LiveLiquidVolume(pot) == 0))
+            if (mask == 0 && machine.IsID("evaporator") && (pot == null || !HasLiveLiquid(pot)))
             {
                 // Read compatibility only: never create/update the assistant's assignment tag.
                 string remembered = machine.GetTagReadonly("CHEMASSISTPLUS_EVAPORATOR_RECIPE_V1").GetString();
@@ -293,35 +318,18 @@ namespace BottleAndMachineIcon
             if (machine.IsDestroyed() || machine.isDebugMenu || machine.middle == null) return;
             var pot = ItemReader.WorkPot(machine, HasExpansion);
             int mask = MachineMaterialMask(machine, pot, out int slotMask);
-            machineMaterialIcons.TryGetValue(machine, out var icons);
             if (mask == 0) return;
             live.Add(machine);
-            if (icons == null) machineMaterialIcons.Add(machine, icons = new BottleMaterialIcons { Item = machine });
+            if (!machineMaterialIcons.TryGetValue(machine, out var icons))
+                machineMaterialIcons.Add(machine, icons = new BottleMaterialIcons { Item = machine });
             icons.Mask = mask;
-            icons.WorkPot = pot;
-            icons.SlotMask = slotMask;
             if (slotMask != 0) slotMasks[pot] = slotMask;
         }
 
         static void TickMaterialIcons()
         {
-            if (!PlayerStore.IsInstanceExist())
-            {
-                if (bottleMaterialIcons.Count > 0 || machineMaterialIcons.Count > 0) ClearMaterialIcons();
-                return;
-            }
-            // Watch existing displays every frame, so swaps/composition changes do not wait
-            // for periodic discovery. The scan also discovers previously empty/hidden bottles.
-            foreach (var pair in bottleMaterialIcons)
-                if (pair.Key.IsDestroyed() || (pair.Value.SlotMask == 0 && MaterialMask(pair.Key) != pair.Value.Mask))
-                    nextMaterialIconScan = 0;
-            foreach (var pair in machineMaterialIcons)
-            {
-                var pot = ItemReader.WorkPot(pair.Key, HasExpansion);
-                if (pair.Key.IsDestroyed() || pot != pair.Value.WorkPot
-                    || MachineMaterialMask(pair.Key, pot, out int slotMask) != pair.Value.Mask || slotMask != pair.Value.SlotMask)
-                    nextMaterialIconScan = 0;
-            }
+            // Discover items and refresh contents together at a fixed cadence. Active machines
+            // can change every frame, so a content change must not trigger a full inventory scan.
             if (Time.unscaledTime >= nextMaterialIconScan)
             {
                 nextMaterialIconScan = Time.unscaledTime + 0.25f;
@@ -337,15 +345,13 @@ namespace BottleAndMachineIcon
                 {
                     if (item is GameItemElement element && !element.IsDestroyed() && !item.isDebugMenu)
                     {
-                        int mask = MaterialMask(item);
-                        if (slotMasks.TryGetValue(item, out int slotMask)) mask = slotMask;
+                        if (!slotMasks.TryGetValue(item, out int mask)) mask = MaterialMask(item);
                         if (mask != 0 && element.middle != null)
                         {
                             liveBottles.Add(element);
                             if (!bottleMaterialIcons.TryGetValue(element, out var icons))
                                 bottleMaterialIcons.Add(element, icons = new BottleMaterialIcons { Item = element });
                             icons.Mask = mask;
-                            icons.SlotMask = slotMask;
                         }
                     }
                 }
@@ -365,6 +371,7 @@ namespace BottleAndMachineIcon
                 if (icons.Item.IsDestroyed()) continue;
                 DrawMaterialIcons(icons, false, true); DrawMaterialIcons(icons, true, true);
             }
+            activeMaterialMasks.Clear();
         }
     }
 }
