@@ -18,11 +18,12 @@ namespace BottleAndMachineIcon
         }
 
         const string PlantAtlas = "Items/items_hydroponic_plant", MedicalAtlas = "Items/items_medical";
-        const int UnknownMaterialIndex = 6;
+        const int UnknownMaterialIndex = 7;
         const int UnknownMaterialMask = 1 << UnknownMaterialIndex;
         const string ExpansionId = "vanilla_chem_ext";
-        const int CrackineMask = 1 << 8, LargeCrackineMask = 1 << 13;
-        const int WineMask = 1 << 14, BeerMask = 1 << 15, ChlorineTabletsMask = 1 << 16;
+        const int CrackineMask = 1 << (UnknownMaterialIndex + 2), LargeCrackineMask = 1 << (UnknownMaterialIndex + 7);
+        const int WineMask = 1 << (UnknownMaterialIndex + 8), BeerMask = 1 << (UnknownMaterialIndex + 9);
+        const int ChlorineTabletsMask = 1 << (UnknownMaterialIndex + 10);
         static LoadedMod expansion;
         // One entry per source route, including every confirmed intermediate stage.
         // Native HandleNomoreReaction converts dream_cap_extract into nomore.
@@ -33,6 +34,7 @@ namespace BottleAndMachineIcon
             new MaterialIconKind(MedicalAtlas, "oxycodone_pill", "methylol", "fanta"),
             new MaterialIconKind(MedicalAtlas, "items_medical_12", "zyanide"),
             new MaterialIconKind(MedicalAtlas, "items_medical_15", "contraceptive"),
+            new MaterialIconKind("Items/items_reload", "gun_powder", "black_powder"),
             new MaterialIconKind(null, null),
             new MaterialIconKind(ExpansionId, "dream_toxin_injector", "dream_toxin"),
             new MaterialIconKind(ExpansionId, "vce_crackine_vial", "vce_crackine_powder"),

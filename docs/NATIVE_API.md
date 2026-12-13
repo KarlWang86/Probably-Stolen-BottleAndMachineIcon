@@ -1,5 +1,11 @@
 # 图标原生接口缓存
 
+## 2026-12-13 · 原版火药图标
+
+新版 Assembly-CSharp.dll SHA256 为 7736DA3FF7D3278D7EEA21E7205D1B19FEF173643C4F86CAD034C829B9997D6D。静态核实 Liquid 中的成分键为 `black_powder`，ReloadDirectory.GunPowder 引用图集 `Items/items_reload` 的 `gun_powder`。运行时只读成分并取图，不调用物品工厂。
+
+## 历史接口记录
+
 摘自化学助手 0.4.9 的 docs/NATIVE_API.md；版本号指来源版本。独立模组尚未完成游戏内验证，游戏程序集哈希改变或接口不足时再定向查询。原生 IL 仅在本地 Research/，不随源码分发。
 
 - 0.4.7定向核对：GameItem.GetTagReadonly从modifiedState取TagState并Clone；ModifyTag(...,true)修改state且跳过ValidateShapeState，原生TransferLiquid批量走此路径。TagSystem.GetTag会InitTagString，不能用它做无副作用的原始状态读取；图标改用state.dict.TryGetValue读取现有CURRENT_PART，蒸发器路线观察也共用该实际液体读取。证据Research/icon-refresh-{GetTagReadonly,ModifyTag,TagSystem-GetTag}-il.txt。不通过UI刷新去改材料或强制原生化学缓存。
